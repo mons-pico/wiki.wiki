@@ -11,4 +11,4 @@ At present work focuses on implementing the [Pico encoding](Pico-Encoding) in a 
 
 Sadly not all are under active development right now.
 
-For more information contact [Stacy Prowell](prowellsj@ornl.gov).
+For more information contact [Stacy Prowell](mailto:prowellsj@ornl.gov).
