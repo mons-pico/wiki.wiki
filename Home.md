@@ -10,3 +10,5 @@ At present work focuses on implementing the [Pico encoding](Pico-Encoding) in a 
 * Java (see [jpico](https://github.com/mons-pico/jpico))
 
 Sadly not all are under active development right now.
+
+For more information contact [Stacy Prowell](prowellsj@ornl.gov).
