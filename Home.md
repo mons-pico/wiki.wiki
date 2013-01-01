@@ -4,7 +4,7 @@ Pico is a project to create a framework for analyzing and handling malware.  In 
 
 The main page is [here](http://mons-pico.github.com).
 
-At present work focuses on implementing the [Pico encoding](Pico-Encoding) in a few major languages.
+At present work focuses on implementing the [Pico encoding](wiki/Pico-Encoding) in a few major languages.
 * C++ / C (see [pico](https://github.com/mons-pico/pico))
 * Python (see pypico)
 * Java (see [jpico](https://github.com/mons-pico/jpico))
