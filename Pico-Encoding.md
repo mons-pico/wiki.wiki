@@ -31,26 +31,47 @@ int main( int argc, char * argv ) {
   char ch;
   size_t value;
   char * key;
-  uint64_t index = 0L;
+  uint64_t index = 0L, position = 0L;
   /* Read the fixed part of the header. */
-  value = fread(&hdr, sizeof(pico_hdr), 1, stdin);
-  if (value != sizeof(pico_hdr)) {
-    puts("ERROR: Not enough bytes for a Pico header.");
-    exit(1);
-  }
-  /* Fix endinaness of the offset. We ignore the other values. */
+  value = fread(&hdr.magic, 1, sizeof(hdr.magic), stdin);
+  position += value;
+  value = fread(&hdr.major, 1, sizeof(hdr.major), stdin);
+  position += value;
+  hdr.major = ntohs(hdr.major);
+  value = fread(&hdr.minor, 1, sizeof(hdr.minor), stdin);
+  position += value;
+  hdr.minor = ntohs(hdr.minor);
+  value = fread(&hdr.offset, 1, sizeof(hdr.offset), stdin);
+  position += value;
   hdr.offset = ntohl(hdr.offset);
+  value = fread(&hdr.hash, 1, sizeof(hdr.hash), stdin);
+  position += value;
+  value = fread(&hdr.keylength, 1, sizeof(hdr.keylength), stdin);
+  position += value;
+  hdr.keylength = ntohs(hdr.keylength);
+  fprintf(stderr, "Offset = %08x\n", hdr.offset);
   /* Read the key. */
   key = malloc(hdr.keylength);
-  value = freed(key, hdr.keylength, 1, stdin);
+  value = fread(key, 1, hdr.keylength, stdin);
+  position += value;
+  if (value != hdr.keylength) {
+    fprintf(stderr, "ERROR: Missing key.\n");
+    fprintf(stderr, "Expected %04x but got %04lx.\n", hdr.keylength, value);
+    exit(2);
+  }
+  while (position < hdr.offset) {
+    fgetc(stdin);
+    ++position;
+  } // Move to the first encrypted byte.
   /* Decrypt all bytes. */
   while ((ch = fgetc(stdin)) != EOF) {
     // Decrypt the byte.
-    ch = (ch & 0xff) ^ key[index % hdr.keylength]);
+    ch = (ch & 0xff) ^ key[index % hdr.keylength];
     fputc(ch, stdout);
     ++index;
   } // Decrypt all bytes.
-  flush(stdout);
+  fflush(stdout);
+  fprintf(stderr, "Processed %lld bytes.\n", index);
   exit(0);
 }  
 ```
