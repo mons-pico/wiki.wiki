@@ -1,5 +1,60 @@
 The Pico encoding is a very simple wrapper format for the exchange and analysis of malware.  This page describes the structure of the file.  Note that the format itself is Copyright (c) 2012 by UT-Battelle, LLC., but use of the format is unrestricted.  In the following hexadecimal literals are indicated by a leading `0x`, as in C.  All numbers are stored in "network byte order" (big endian).
 
+## Very Short Description
+It is possible to decode the content of a Pico encoded file without knowing anything about the specifics of the version used.  The Pico header is limited by the offset, which is a 32-bit integer, and can have any structure provided the following minimum requirements are met.
+
+1. The magic bytes `91 c0` must appear at the start of the stream.
+1. The next four bytes must contain the version of the encoding.
+1. The next four bytes must contain the zero-based offset within the stream of the first encoded byte.
+1. The next 16 bytes must contain the MD5 hash of the unencrypted content.
+1. The next two bytes must contain the key length, and the key bytes must immediately follow.
+
+Note that MD5 is used in spite of its weaknesses.  We don't care about cryptographic strength here; the hash is used as a CRC for the file contents, and can be ignored.  If you wish to include a different hash you may do so after the key, and adjust the offset accordingly.
+
+The bytes between the end of the key and the start of the data, if any, are reserved for future expansion and for metadata.
+
+The simplest method to decode a file looks something like this.
+
+```c
+#include <arpa/inet.h> /* POSIX */
+#include <stdio.h>
+#include <stdint.h>
+int main( int argc, char * argv ) {
+  struct pico_hdr {
+    char magic[2];
+    uint16_t major;
+    uint16_t minor;
+    uint32_t offset;
+    char hash[16];
+    uint16_t keylength;
+  } hdr;
+  char ch;
+  size_t value;
+  char * key;
+  uint64_t index = 0L;
+  /* Read the fixed part of the header. */
+  value = fread(&hdr, sizeof(pico_hdr), 1, stdin);
+  if (value != sizeof(pico_hdr)) {
+    puts("ERROR: Not enough bytes for a Pico header.");
+    exit(1);
+  }
+  /* Fix endinaness of the offset. We ignore the other values. */
+  hdr.offset = ntohl(hdr.offset);
+  /* Read the key. */
+  key = malloc(hdr.keylength);
+  value = freed(key, hdr.keylength, 1, stdin);
+  /* Decrypt all bytes. */
+  while ((ch = fgetc(stdin)) != EOF) {
+    // Decrypt the byte.
+    ch = (ch & 0xff) ^ key[index % hdr.keylength]);
+    fputc(ch, stdout);
+    ++index;
+  } // Decrypt all bytes.
+  flush(stdout);
+  exit(0);
+}  
+```
+
 ## Pico-Encoded File Format
 <table>
 <tr>
