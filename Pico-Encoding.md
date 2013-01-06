@@ -49,14 +49,16 @@ int main( int argc, char * argv ) {
   value = fread(&hdr.keylength, 1, sizeof(hdr.keylength), stdin);
   position += value;
   hdr.keylength = ntohs(hdr.keylength);
-  fprintf(stderr, "Offset = %08x\n", hdr.offset);
+  if (value <= 0) {
+    fprintf(stderr, "ERROR: Incomplete header.\n");
+    exit(1);
+  }
   /* Read the key. */
   key = malloc(hdr.keylength);
   value = fread(key, 1, hdr.keylength, stdin);
   position += value;
   if (value != hdr.keylength) {
     fprintf(stderr, "ERROR: Missing key.\n");
-    fprintf(stderr, "Expected %04x but got %04lx.\n", hdr.keylength, value);
     exit(2);
   }
   while (position < hdr.offset) {
@@ -71,9 +73,8 @@ int main( int argc, char * argv ) {
     ++index;
   } // Decrypt all bytes.
   fflush(stdout);
-  fprintf(stderr, "Processed %lld bytes.\n", index);
   exit(0);
-}  
+}
 ```
 
 ## Pico-Encoded File Format
