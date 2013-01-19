@@ -6,7 +6,7 @@ It is possible to decode the content of a Pico encoded file without knowing anyt
 1. The magic bytes `91 c0` must appear at the start of the stream.
 1. The next four bytes must contain the version of the encoding.
 1. The next four bytes must contain the zero-based offset within the stream of the first encoded byte.
-1. The next 16 bytes must contain the MD5 hash of the unencrypted content.
+1. The next 16 bytes _may_ optionally contain the MD5 hash of the unencrypted content.
 1. The next two bytes must contain the key length, and the key bytes must immediately follow.
 
 Note that MD5 is used in spite of its weaknesses.  We don't care about cryptographic strength here; the hash is used as a CRC for the file contents, and can be ignored.  If you wish to include a different hash you may do so after the key, and adjust the offset accordingly.
