@@ -66,7 +66,9 @@ int main( int argc, char * argv ) {
     ++position;
   } // Move to the first encrypted byte.
   /* Decrypt all bytes. */
-  while ((ch = fgetc(stdin)) != EOF) {
+  while (! feof(stdin)) {
+    // Get the next byte.
+    ch = fgetc(stdin);
     // Decrypt the byte.
     ch = (ch & 0xff) ^ key[index % hdr.keylength];
     fputc(ch, stdout);
