@@ -9,6 +9,8 @@ At present work focuses on implementing the [Pico encoding](wiki/Pico-Encoding) 
 * Python (see pypico)
 * Java (see [jpico](https://github.com/mons-pico/jpico))
 
+The C implementation is complete; documentation is being developed now.
+
 Sadly not all are under active development right now.
 
 For more information contact [Stacy Prowell](mailto:prowellsj@ornl.gov).
