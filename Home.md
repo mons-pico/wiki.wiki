@@ -6,10 +6,10 @@ The main page is [here](http://mons-pico.github.com).
 
 At present work focuses on implementing the [Pico encoding](wiki/Pico-Encoding) in a few major languages.
 * C++ / C (see [pico](https://github.com/mons-pico/pico))
-* Python (see pypico)
 * Java (see [jpico](https://github.com/mons-pico/jpico))
+* Rust (see [rpico](https://github.com/mons-pico/rpico))
 
-The C implementation is complete; documentation is being developed now.
+The C and Java implementations are complete.  The rust implementation is usable, but incomplete.
 
 Sadly not all are under active development right now.
 
